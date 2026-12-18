@@ -1,159 +1,133 @@
-<div align="center">FRIGGA FLOW
-From production signal to code-level investigation.
-An evidence-first runtime-to-code investigation prototype.
-<p>
-  <a href="https://frigga-flow.vercel.app/"><strong>Live application ↗</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://frigga-flow.onrender.com/api/health">API health ↗</a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/AnnanSaad/Frigga-Flow">Source repository ↗</a>
-</p><img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111827">
-<img alt="Node.js" src="https://img.shields.io/badge/Node.js-Backend-339933?logo=nodedotjs&logoColor=white">
-<img alt="Express" src="https://img.shields.io/badge/Express-5-111827?logo=express&logoColor=white">
-<img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Backend-3178C6?logo=typescript&logoColor=white">
-<img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white">
-<img alt="Deployment" src="https://img.shields.io/badge/Deployment-Vercel%20%2B%20Render-111827">
+rigga Flow
+Runtime-to-Code Context Orchestration for Evidence-Guided Incident Investigation
+Frigga Flow is a MERN-based engineering prototype that connects runtime incident information with repository and commit context, then turns that context into a structured investigation workflow for developers.
+When something goes wrong in production, how can an engineer move from a runtime symptom to the relevant service, repository, code change, investigation evidence and next action—with human review throughout?
 
+Live application: https://frigga-flow.vercel.app/
+Backend health: https://frigga-flow.onrender.com/api/health
+Source code: https://github.com/AnnanSaad/Frigga-Flow
+1. The problem
+Production incidents rarely explain their own causes. An alert may report elevated latency or failed requests, while the explanation may involve a recent code change, a configuration difference, a dependency, or an interaction between services.
 
-The engineering question: when production behaviour changes, how do we move from something is wrong to here is the code context, the evidence, the next check, and a human-approved path forward?
-</div>01 / Why this exists
-A production alert is a symptom, not an explanation.
+An engineer investigating the incident may need to piece together several separate sources of information:
+- What happened, and what symptoms were observed?
+- Which service and environment were affected?
+- Which repository and deployment commit are associated with that service?
+- What changed in the relevant commit?
+- Are those changes plausibly related to the observed symptoms?
+- What evidence supports or weakens each explanation?
+- What should the engineer inspect or verify next?
+When this context is fragmented, responders spend time switching tools, locating repositories, reconstructing change history and manually recording investigation findings. A plausible recent change can also be mistaken for a proven cause when the evidence is incomplete.
 
-A latency spike may be visible in one dashboard, an exception in another, a deployment in a CI system, and the code that introduced the behaviour in a repository. Before an engineer can act, they have to reconstruct the relationship between those facts.
+Frigga Flow explores a structured way to bring these pieces of context together. It does not claim that temporal proximity or a code change proves causation. It surfaces evidence, confidence and context gaps so that an engineer can make the decision.
+2. Alignment with Frigga's documented problem and products
+This project was informed by Frigga Cloud Labs' public product documentation, especially its guides for investigating production errors and moving from an incident to a fix.
 
-That investigation commonly requires answering:
-Question	Context an engineer needs
-What happened?	Runtime symptom, time window, logs, traces and errors
-Where did it happen?	Service, environment, workspace and dependencies
-What changed?	Deployment, revision, commit and configuration
-Where is the relevant code?	Repository, file, function, callers and history
-How strong is the explanation?	Evidence, provenance, confidence and missing context
-What happens next?	Reproduction, diagnostic checks, approval and verification
-When those facts are scattered, responders spend valuable time switching tools and rebuilding context. A plausible recent commit can also become a premature root-cause conclusion.
+Frigga's documentation describes two complementary parts of the engineering workflow:
+Vörr: understand the running system
+In Frigga's documented workflow, Vörr helps an engineer or responder investigate the operational side: observability signals, errors, traces, deployments, dependencies and service context from connected sources. Its answers are associated with source and environment information.
+CodeZero (Code0): understand and change the code
+CodeZero is Frigga's VS Code engineering workspace. Its documented workflow is Understand → Plan → Build:
+1. Understand repositories, code structure, feature paths, dependencies and Git history.
+2. Prepare a plan with tasks and scope for review.
+3. Let a supported coding agent execute work within the approved plan.
+CodeZero works alongside a coding agent; it is not itself a replacement for Claude Code, Codex, GitHub Copilot or Cursor. Frigga's documentation also describes human approval and controls around planned changes.
+The workflow gap this project explores
+Frigga's incident-to-fix documentation describes Vörr and CodeZero as separate products with distinct responsibilities. Findings are carried between the runtime investigation and code investigation workflows; they are not presented as one automatic product integration.
 
-Frigga Flow explores a structured context handoff from runtime incident to code investigation. It records what is known, connects it to available repository and commit information, produces investigation leads, and keeps the next decisions visible to a developer.
-<div align="center">SIGNAL → CONTEXT → INVESTIGATION → HUMAN REVIEW → VERIFICATION
-Do not turn an alert into an assumption. Turn it into an evidence-backed investigation.
-</div>02 / The Frigga product context
-This project was shaped by Frigga Cloud Labs' public documentation, particularly its production-debugging and incident-to-fix workflows. The documentation describes two complementary products with distinct responsibilities.
-<table>
-<tr>
-<td width="50%" valign="top">Vörr — operational context
-Vörr helps investigate the running system using connected sources such as observability, error tracking, cloud and CI/CD tools.
+Frigga Flow explores the orchestration layer between those activities: represent the incident, service, environment, repository, commit, runtime evidence and code-change findings in one investigation record, then prepare a structured handoff that a developer can use in a CodeZero-oriented workflow.
 
-The documented workflow brings together signals such as metrics, errors, logs, traces, alerts, deployments, dependencies and service context. Results depend on the organisation's connected sources and service mappings.
-</td>
-<td width="50%" valign="top">CodeZero — code context and controlled change
-CodeZero helps investigate the code across repositories: code paths, history, configuration, callers and dependencies.
+Scope clarification: Frigga Flow is an independent assessment prototype. It is not an official Frigga product, does not connect to Frigga's private systems, and does not implement a live Vörr or CodeZero API integration.
 
-Its workflow supports a plan with named scope and verification commands. A human reviews and approves the plan before a coding agent carries out the planned work.
-</td>
-</tr>
-</table>The handoff described by Frigga
-Frigga's Debug a production error guide explains the split: Vörr investigates the running system; CodeZero investigates the code and carries the change. The products are separate, and engineers carry findings between them—for example, the service, deploy, repository and file identified during runtime investigation.
-
-The From incident to fix guide makes the responsibility boundary explicit: the incident tool coordinates the incident, the team chooses mitigations, Vörr provides sourced operational answers, and CodeZero supports the permanent code fix through an approved plan.
-
-The specific problem Frigga Flow explores is the structure and continuity of that handoff. Can the incident context, repository mapping, inspected commit, code-change observations, evidence and next checks be represented as one traceable investigation record?
-Scope: Frigga Flow is an independent technical-assessment prototype. It is not an official Frigga product. It does not reproduce Vörr, replace CodeZero, access Frigga's private systems, or claim a live integration with either product.
-
-Frigga's own documentation
-- Debug a production error — runtime signals, deployments, code paths, dependencies and investigation.
-- From incident to fix — incident responsibilities and the Vörr-to-CodeZero handoff.
-- Investigate deployments and CI failures — deployment and pipeline context.
-- How CodeZero works — CodeZero workflow.
-- CodeZero documentation · VS Code extension
-03 / Frigga Flow at a glance
-The application is organised around an incident record and its investigation task.
-1 · INGEST	2 · ENRICH	3 · INSPECT
-Receive a runtime event through an API.	Resolve service-to-repository context and associate the available commit.	Inspect available GitHub commit and changed-file context.
-Output: incident record	Output: enriched context	Output: code-change context
-4 · INVESTIGATE	5 · REVIEW	6 · VERIFY
-Generate hypotheses, confidence, evidence, checks and context warnings.	Human approves, rejects or progresses the investigation task.	Persist the outcome, summary and evidence in the activity trail.
-Output: investigation report	Output: controlled task state	Output: verification record
-System architecture
-
-<details>
-<summary>View the Mermaid source diagram</summary>```mermaid
-flowchart TB
-    R["Runtime event / webhook"] --> API["Express API"]
-    API --> V["Validation + controllers"]
-    V --> INC["Incident and context services"]
-    INC --> DB[("MongoDB / Mongoose")]
-    INC --> MAP["Service ↔ repository mapping"]
-    INC --> GH["GitHub commit inspection"]
-    MAP --> ENG["Investigation engine"]
-    GH --> ENG
-    ENG --> H["Hypotheses + confidence"]
-    ENG --> E["Evidence + context warnings"]
-    ENG --> C["Recommended diagnostic checks"]
-    H --> HUMAN["Human review"]
-    E --> HUMAN
-    C --> HUMAN
-    HUMAN --> TASK["Approval-controlled task lifecycle"]
-    TASK --> HANDOFF["CodeZero-oriented JSON export"]
-    TASK --> VERIFY["Persisted verification"]
-    VERIFY --> ACT["Activity history"]
-    DB --> UI["React dashboard"]
-    TASK --> DB
-    VERIFY --> DB
-    ACT --> UI
-    HANDOFF --> UI
-```
-</details>04 / What is implemented
-Product area	Implemented behaviour
-Operational dashboard	Incident, task, approval and context-warning summaries
-Incident management	Persisted incident retrieval and display
-Runtime ingestion	Express endpoint for runtime webhook events
-Repository mapping	Service-to-repository mapping API
-Commit intelligence	GitHub commit and changed-file inspection in the tested workflow
-Code-change analysis	Dedicated analysis of available changed-file/source context
-Investigation engine	Hypotheses, confidence assessments, evidence and diagnostic checks
-Context quality	Warnings for missing or uncertain information
-Human-in-the-loop workflow	Approval, rejection and task state transitions
-Verification	Persisted outcome, summary, evidence and timestamp
-Activity history	Recorded workflow activity
-Developer handoff	Copyable structured JSON payload
-Example: a deliberately cautious investigation
-The deployed demonstration includes incident FRIGGA-FINAL-001.
-Attribute	Demonstration data
-Incident	Payment API latency spike
-Service / environment	payment-api / production
-Associated repository	AnnanSaad/RazorSync
-Inspected commit	3a39b51bdca3983d5ffb9fd9dfb7ca09f637d863
-Runtime evidence	API timeout and high request latency
-The inspected commit changed a frontend file. The system does not treat that fact as proof that the change caused a payment API latency spike. It reports the relationship cautiously, with low confidence and further diagnostic checks.
-
-This is an important design choice: a commit near an incident is a candidate for investigation, not proof of causation. The system should expose weak evidence and missing context rather than disguise them with a confident-sounding answer.
-05 / CodeZero: where it fits
-Intended workflow
-The handoff is designed to make the transition into CodeZero more deliberate. A developer can:
+Official references:
+- Frigga: From incident to fix
+- Frigga: Debug a production error
+- Frigga: How CodeZero works
+- Frigga: CodeZero guides
+- CodeZero on the Visual Studio Marketplace
+3. What Frigga Flow does
+Frigga Flow accepts runtime incident information, enriches it with repository and commit context, generates an investigation report, and provides a human-controlled task workflow.
+End-to-end flow
+1. Runtime event ingestion
+   Receive an incident or runtime event through the Express API. The event can include an incident identifier, description, service, environment, runtime evidence, repository and commit reference.
+2. Context enrichment
+   Resolve the available service and repository mapping, associate the incident with a repository and deployment commit, and record missing or uncertain context.
+3. Repository and commit intelligence
+   Inspect the associated GitHub commit and retrieve available changed-file and source-code information for the tested repository workflow.
+4. Investigation generation
+   Correlate the runtime symptoms with the available code-change context. Generate hypotheses, confidence assessments, supporting evidence, recommended diagnostic checks and context warnings.
+5. Human review and task lifecycle
+   A developer reviews the investigation and controls whether the task is approved, rejected, started or completed.
+6. Developer handoff
+   Export a structured JSON payload containing incident context, findings, hypotheses and recommended checks. The current payload is CodeZero-ready in format only; it is not sent automatically to CodeZero.
+7. Post-investigation verification
+   Record an outcome, summary and supporting evidence. Persist the verification result and reflect it in the activity history.
+Design principles
+- Evidence before assumptions: show the available evidence and missing context.
+- Correlation is not causation: hypotheses are investigation leads, not definitive root-cause claims.
+- Human approval: developers retain control over investigation decisions.
+- Separate investigation from execution: the prototype does not modify source code, merge pull requests or deploy changes.
+- Traceability: task transitions and verification outcomes are recorded.
+4. Implemented features
+Area	Current implementation
+Dashboard	Incident, task, approval and context-warning summaries
+Incident management	Retrieve and display persisted incidents
+Runtime ingestion	REST endpoint for runtime webhook events
+Repository mapping	Create and retrieve service-to-repository mappings
+Commit intelligence	Inspect GitHub commit information and changed files in the tested workflow
+Code-change analysis	Analyze available changed-file and source context
+Investigation engine	Generate hypotheses, confidence, evidence and diagnostic checks
+Context quality	Surface warnings when important context is missing or uncertain
+Task workflow	Approval-controlled task status transitions
+Verification	Persist outcome, summary, evidence and timestamp
+Activity history	Record workflow activity
+Developer handoff	Copy/export structured JSON for a CodeZero-oriented workflow
+Example investigation
+The deployed demonstration includes an incident identified as FRIGGA-FINAL-001:
+- Incident: Payment API latency spike
+- Service: payment-api
+- Environment: production
+- Associated repository: AnnanSaad/RazorSync
+- Commit inspected: 3a39b51bdca3983d5ffb9fd9dfb7ca09f637d863
+- Runtime evidence: API timeout and high request latency
+The inspected commit changed a frontend file. That change is not automatically treated as the cause of a payment API latency incident. The investigation surfaces the available relationship cautiously, with a low-confidence assessment and additional checks. This example demonstrates why evidence quality and uncertainty need to be visible in an incident workflow.
+5. How Code0 fits into this project
+Code0 (CodeZero) is central to the intended developer handoff, but the distinction between the product's documented capabilities and this prototype's implementation matters.
+Intended workflow with CodeZero
+A developer could use the Frigga Flow investigation output as starting context for a CodeZero investigation:
 1. Review the incident, affected service, environment and runtime evidence in Frigga Flow.
-2. Copy the generated investigation JSON.
-3. Carry the incident, repository, commit, changed-file and symptom context into a CodeZero session.
-4. Use CodeZero to inspect repository structure, code paths, history, configuration and dependencies.
-5. Ask the coding agent to prepare a scoped plan with a reproduction and verification commands.
-6. Review the plan and approve it before implementation.
-7. Inspect the verification results and decide whether the fix is ready.
-This follows the separation in Frigga's documentation: Vörr helps answer questions about the running system; CodeZero helps answer questions about the code and carry an approved change. Frigga Flow structures context for a manual handoff between those activities.
-Actual Code0 use during this assessment
-The Code0 VS Code extension was installed and evaluated. Its AI usage quota was exhausted during development, preventing continued AI-assisted work through the extension.
+2. Copy the generated handoff JSON.
+3. Use the incident, repository, commit, changed-file and symptom context when asking questions in CodeZero.
+4. Use CodeZero's repository context, code graph, feature mapping and Git history to inspect the relevant implementation and dependencies.
+5. Prepare and review a plan in CodeZero.
+6. Approve the plan before the coding agent performs implementation work.
+7. Run the relevant verification commands and assess the result.
+This is a manual handoff workflow in the current prototype. Frigga Flow does not invoke CodeZero, submit prompts to it, approve plans or execute code changes.
+Code0 usage during this assessment
+The Code0 VS Code extension was installed and evaluated as part of the assessment workflow. During development, the extension's AI usage quota was exhausted, which prevented continued AI-assisted work through the extension. Therefore, Code0 was not responsible for generating the project's implementation, and this README does not attribute code changes or test results to it.
 
-For accuracy:
-- Code0 did not generate the Frigga Flow implementation.
-- I do not attribute debugging, refactoring or test results to Code0.
-- Frigga Flow does not send data to a live CodeZero API.
-- The CodeZero-oriented JSON is generated by Frigga Flow and copied manually.
-The implementation and checks described here were carried out independently. This is documented explicitly rather than presenting an intended integration as a completed one.
-06 / Screenshots
-Add screenshots captured from the deployed application to this repository under screenshots/. Use the actual committed filenames below when embedding them.
-Dashboard	Incident details
-screenshots/dashboard.png	screenshots/incident-details.png
-Investigation task	Activity history
-screenshots/investigation.png	screenshots/activity-history.png
-Example after adding the real image files:
-![Frigga Flow dashboard](screenshots/dashboard.png)
-07 / Engineering design
+The project still uses a CodeZero-oriented handoff concept: it structures incident and repository findings into JSON that can be manually carried into a CodeZero investigation. The application, APIs, database behavior and deployment were implemented and independently checked as described below.
+
+This distinction is intentional: the project records what was actually used and built rather than claiming an integration or AI contribution that was not completed.
+6. Architecture
+```mermaid
+flowchart TD
+    A[Runtime Event / Webhook] --> B[Express API]
+    B --> C[Validation and Controllers]
+    C --> D[Incident and Context Services]
+    D --> E[MongoDB]
+    D --> F[Repository Mapping]
+    D --> G[GitHub Commit Inspection]
+    F --> H[Investigation Engine]
+    G --> H
+    H --> I[Hypotheses, Evidence and Checks]
+    I --> J[Human Approval and Task Workflow]
+    J --> K[Verification and Activity History]
+    I --> L[CodeZero-oriented JSON Handoff]
+    E --> M[React Dashboard]
+    K --> M
+    L --> M
+```
 Backend structure
 backend/
 └── src/
@@ -165,111 +139,137 @@ backend/
     ├── schemas/
     ├── services/
     └── server.ts
-The backend separates HTTP routing/controllers, validation, persistence and domain services. Dedicated services cover activity recording, runtime orchestration, context intelligence, repository intelligence, code-change analysis and investigation generation.
+The backend separates HTTP routing and controllers from validation, persistence and domain services. Dedicated services handle activity recording, context intelligence, runtime orchestration, repository intelligence, code-change analysis and investigation generation.
 Frontend structure
 frontend/
 └── src/
     └── App.jsx
-The React interface provides views for the overview, incidents, investigation tasks, repository mappings and activity history.
-Technology
+The React application provides the operational dashboard and views for incidents, investigation tasks, repository mappings and activity history.
+7. Technology stack
 Layer	Technologies
 Frontend	React 19, Vite, JavaScript, Axios, Lucide React
 Backend	Node.js, Express 5, TypeScript
 Validation	Zod
-Persistence	MongoDB Atlas, Mongoose
-Source intelligence	GitHub commit/source inspection workflow
+Database	MongoDB Atlas, Mongoose
+Repository intelligence	GitHub API workflow
 Deployment	Vercel (frontend), Render (backend)
 Development	Git, GitHub, npm, VS Code
-API surface
+8. API overview
 Method	Endpoint	Purpose
-GET	/api/health	Health check
+GET	/api/health	Backend health check
 GET	/api/incidents	Retrieve incidents
 POST	/api/incidents	Create an incident
 POST	/api/runtime/webhook	Receive runtime events
 GET	/api/tasks	Retrieve investigation tasks
 POST	/api/tasks	Create an investigation task
 PATCH	/api/tasks/:id	Update task lifecycle
-PATCH	/api/tasks/:id/verification	Persist verification
+PATCH	/api/tasks/:id/verification	Record verification
 GET	/api/activity	Retrieve activity history
 GET / POST	/api/repository-mappings	Retrieve or create repository mappings
-08 / Run locally
+9. Local setup
 Prerequisites
 - Node.js and npm
 - MongoDB Atlas account or local MongoDB
 - Git
-1. Clone
+1. Clone the repository
 git clone https://github.com/AnnanSaad/Frigga-Flow.git
 cd Frigga-Flow
-2. Configure and run the backend
+2. Configure the backend
 cd backend
 npm install
 Create backend/.env:
 PORT=5000
 MONGODB_URI=your_mongodb_connection_string
-Start the API:
+Do not commit .env files or expose database credentials.
+3. Run the backend
 npm run dev
-The API should be available at http://localhost:5000. Check http://localhost:5000/api/health.
-3. Configure and run the frontend
+The API should be available at http://localhost:5000.
+
+Health endpoint: http://localhost:5000/api/health
+4. Run the frontend
 Open a second terminal:
 cd frontend
 npm install
-If required, create frontend/.env:
-VITE_API_URL=http://localhost:5000/api
-Start Vite:
 npm run dev
-Open the local URL printed by Vite.
+If using a different local backend URL, configure the frontend's VITE_API_URL environment variable to point to the backend API base URL, for example:
+VITE_API_URL=http://localhost:5000/api
+Open the local Vite URL printed in the terminal.
+10. Validation and testing performed
+The following checks were performed during development:
+- Backend TypeScript check: npx tsc --noEmit — passed.
+- Frontend production build: npm run build — passed.
+- Backend health endpoint — checked on the deployed service.
+- MongoDB connection — confirmed in the backend deployment logs.
+- Runtime webhook — exercised with a sample incident and repository/commit context.
+- GitHub commit inspection — exercised in the tested repository workflow.
+- Task lifecycle — approval and status transitions exercised.
+- Verification — saved and checked for persistence.
+- Activity history — checked for recorded workflow activity.
+- Frontend — opened and checked against the deployed backend.
+Automated test coverage: a complete automated Jest/Supertest test suite has not been completed. The checks above are manual workflow checks and build/type checks; they should not be interpreted as a passing automated test suite.
+11. Screenshots
+Add screenshots captured from the deployed application to a screenshots/ directory in this repository, then replace the filenames below with the actual committed image paths.
 
-Security: never commit .env files, database credentials or API tokens.
-09 / Verification performed
-The following checks were carried out during development:
-Check	Result
-Backend TypeScript check (npx tsc --noEmit)	Passed
-Frontend production build (npm run build)	Passed
-Deployed backend health endpoint	Checked
-MongoDB connection	Confirmed in deployment logs
-Runtime webhook with sample incident context	Exercised
-GitHub commit inspection workflow	Exercised
-Task approval and lifecycle transitions	Exercised
-Verification persistence	Checked
-Activity history persistence	Checked
-Deployed frontend against backend	Opened and checked
-Automated testing limitation: a complete automated Jest/Supertest suite has not been completed. The results above are manual workflow checks and build/type checks; they are not a claim of passing automated test coverage.
-10 / What this could mean for Frigga
-Frigga's documentation identifies a real workflow boundary: operational evidence is investigated through Vörr; code paths, history, dependencies and approved changes are investigated through CodeZero. Engineers carry findings between the two.
+Suggested screenshots:
+Screen	Suggested file
+Dashboard overview	screenshots/dashboard.png
+Incident details and runtime context	screenshots/incident-details.png
+Investigation hypotheses and checks	screenshots/investigation.png
+Task approval and verification	screenshots/task-verification.png
+Activity history	screenshots/activity-history.png
+Example Markdown once the files have been added:
+![Frigga Flow dashboard](screenshots/dashboard.png)
+Do not leave screenshot references pointing to files that have not been committed.
+12. Current implementation scope and limitations
+Frigga Flow is an engineering prototype. The following boundaries are important:
+- Runtime events can be submitted through the implemented API. A full production telemetry collection agent is not included.
+- The tested GitHub workflow retrieves commit and source context; this is not a complete enterprise-wide repository graph.
+- Investigation output depends on the quality and completeness of the supplied runtime and repository context.
+- Hypotheses are suggestions for investigation, not guaranteed root-cause diagnoses.
+- The CodeZero-oriented handoff is generated JSON that a developer copies manually. There is no live CodeZero API integration.
+- There is no live Vörr integration.
+- OpenTelemetry-native ingestion is not implemented.
+- The application does not automatically edit code, create or merge pull requests, or deploy changes.
+- Automated Jest/Supertest test coverage remains future work.
+- Production-grade authentication, authorization and enterprise security controls are not implemented.
+13. How this could benefit Frigga
+This prototype is relevant to Frigga because it focuses on the handoff between understanding a production problem and beginning a code-level investigation.
 
-Frigga Flow explores whether that handoff can be made more structured and auditable.
-Potential value	How this direction could help
-Less repeated context gathering	Carry service, environment, repository, commit and runtime evidence together
-More inspectable reasoning	Separate source evidence from hypotheses and expose missing context
-More actionable handoff	Give a developer a consistent incident summary to use in CodeZero
-Human-controlled execution	Keep investigation approval and verification visible
-Learning from outcomes	Use recorded verification to evaluate investigation usefulness
-These are potential benefits, not measured outcomes. The current prototype does not establish a quantified reduction in MTTR or a production integration with Frigga's products.
-If I joined Frigga: a practical engineering plan
-I would first learn the existing architecture, product boundaries, interfaces and team conventions. I would then work with the team on a small, measurable improvement:
-1. Define the contract: agree on a versioned incident-context and handoff schema with provenance.
-2. Prove reliability: add automated API and workflow tests for ingestion, repository mapping, task transitions and verification.
-3. Improve correlation: strengthen service, deployment and commit association while keeping confidence and uncertainty explicit.
-4. Integrate through supported interfaces: explore a CodeZero handoff only after confirming the product's intended extension points.
-5. Measure usefulness: validate the workflow against permissioned incident scenarios and measure whether it reduces context-reconstruction effort.
-I would not build a parallel capability or bypass an existing product boundary before understanding what Frigga already has.
-11 / Why I am a strong fit
-I approached this assessment as an engineering problem, not simply a request to build a dashboard. The prototype brought together API design, data modelling, runtime event handling, repository inspection, investigation reasoning, state transitions, persistence, frontend integration and deployment.
+If developed further and integrated through supported interfaces, a workflow like this could help:
+1. Reduce context reconstruction: carry service, environment, repository, commit and runtime evidence together instead of asking engineers to rebuild that context manually.
+2. Improve investigation quality: expose evidence, confidence and missing context so responders can challenge weak assumptions.
+3. Make handoffs more actionable: provide a consistent investigation summary that can be used when moving from runtime analysis into CodeZero.
+4. Preserve human control: keep investigation approval and verification visible rather than silently executing changes.
+5. Create a foundation for feedback: store verification outcomes that could later help evaluate investigation quality.
+These are potential benefits, not measured outcomes. The current prototype does not establish a quantified reduction in incident resolution time or a production integration with Frigga's products.
+What I would work on next at Frigga
+As a software developer intern, I would first learn the existing product architecture and team conventions, then work on a narrowly scoped improvement with measurable acceptance criteria. Possible next steps include:
+- Define a versioned incident-context and handoff schema.
+- Add automated API and workflow tests for ingestion, mapping, approval and verification.
+- Improve service/repository/commit correlation and make uncertainty explicit.
+- Explore a supported integration boundary for passing investigation context into CodeZero.
+- Add traceable verification steps and feedback evaluation.
+- Work with engineers to validate the workflow against real, permissioned incident scenarios.
+I would not introduce a parallel integration or duplicate an existing Frigga capability without first understanding the product's current architecture and roadmap.
+14. Why I built this
+I approached this assessment as an engineering problem rather than a request to build another dashboard.
 
-The engineering choices I wanted to demonstrate were:
-- Systems thinking: connect runtime, repository and workflow context rather than treating each screen as an isolated feature.
-- Backend fundamentals: structure APIs, validation, persistence and domain logic into maintainable components.
-- Evidence-led reasoning: distinguish observed facts from inferred hypotheses and make uncertainty visible.
-- Ownership: take the application from local development through database connection and deployed frontend/backend.
-- Engineering judgement: document what is incomplete instead of claiming a live integration, automated coverage or production capability that does not exist.
-- Learning mindset: use Frigga's public documentation to understand product boundaries and shape a prototype around a real workflow.
-I cannot claim to be the only candidate who can do this work. What I can demonstrate is how I approach an unfamiliar engineering problem: understand the product, identify a concrete gap, build a working slice, verify it, explain its trade-offs and identify the next measurable improvement.
+The project required me to connect multiple concerns: API design, data modelling, runtime event ingestion, repository inspection, evidence-based reasoning, task state transitions, persistence, frontend workflows and deployment.
 
-That is the contribution I would aim to bring to Frigga as a Software Developer Intern.
-<div align="center">Built by Syed Saaduddin
-Software Engineer · Backend Systems · APIs · AI/ML
+I focused on making the workflow inspectable:
+- An incident has identifiable service and environment context.
+- Repository and commit information can be inspected.
+- Investigation output separates evidence from hypotheses.
+- Context warnings make uncertainty visible.
+- A human controls task progression.
+- Verification is persisted rather than treated as a temporary UI action.
+- The handoff is explicit about what is and is not integrated.
+I also documented limitations instead of presenting unfinished integrations or unimplemented testing as completed features.
 
-GitHub · LinkedIn
-
-Independent technical assessment project — runtime-to-code context orchestration.
-</div>
+I believe this is the mindset I can bring to Frigga: learn the system, understand the problem, build carefully, verify behavior and communicate technical trade-offs honestly. I would welcome the opportunity to apply that approach to Frigga's production engineering challenges and grow with feedback from the team.
+15. Author
+Syed Saaduddin
+Software Engineer | Backend Systems | APIs | AI/ML
+- GitHub: @AnnanSaad
+- LinkedIn: Syed Saaduddin
+Built as a technical assessment project exploring runtime-to-code context orchestration and developer-centric incident investigation.
