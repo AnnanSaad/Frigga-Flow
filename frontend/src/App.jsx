@@ -3,7 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import "./App.css";
 
-const API = "http://localhost:5000/api";
+const API = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/$/, "");
 
 const severityLabel = (value) =>
   value ? value.charAt(0).toUpperCase() + value.slice(1) : "Medium";

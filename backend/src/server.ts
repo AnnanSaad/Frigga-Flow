@@ -18,8 +18,31 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  ...(process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+];
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow requests without an Origin header, such as health checks.
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin not allowed by CORS"));
+    },
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+app.use(express.json({ limit: "1mb" }));
 
 app.get("/api/health", (_req, res) => {
   res.json({
@@ -28,7 +51,7 @@ app.get("/api/health", (_req, res) => {
     database:
       mongoose.connection.readyState === 1
         ? "connected"
-        : "disconnected"
+        : "disconnected",
   });
 });
 
@@ -41,7 +64,7 @@ app.use("/api/repository-mappings", repositoryMappingRoutes);
 app.use((_req, res) => {
   res.status(404).json({
     success: false,
-    message: "API endpoint not found"
+    message: "API endpoint not found",
   });
 });
 
@@ -53,8 +76,8 @@ async function startServer() {
   try {
     await connectDB();
 
-    app.listen(PORT, () => {
-      console.log(`Frigga Flow API running at http://localhost:${PORT}`);
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Frigga Flow API running on port ${PORT}`);
       console.log("Runtime webhook: POST /api/runtime/webhook");
       console.log("Repository mappings: /api/repository-mappings");
     });
